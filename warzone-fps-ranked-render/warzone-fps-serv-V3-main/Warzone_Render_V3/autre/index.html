@@ -164,7 +164,7 @@
     adminBaseLabelCtx.fillStyle = 'rgba(5,16,22,0.88)'; adminBaseLabelCtx.fillRect(0,0,512,96);
     adminBaseLabelCtx.strokeStyle = '#48e7d2'; adminBaseLabelCtx.lineWidth = 5; adminBaseLabelCtx.strokeRect(3,3,506,90);
     adminBaseLabelCtx.font = '900 38px Segoe UI'; adminBaseLabelCtx.textAlign = 'center'; adminBaseLabelCtx.fillStyle = '#bafff6'; adminBaseLabelCtx.fillText('BASE ADMIN  •  ZONE SÉCURISÉE',256,61);
-    const adminBaseLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(adminBaseLabelCanvas), transparent:true, depthTest:false }));
+    const adminBaseLabel = new THREE.Sprite(new THREE.SpriteMaterial({ map:new THREE.CanvasTexture(adminBaseLabelCanvas), transparent:true, depthTest:true, depthWrite:false }));
     adminBaseLabel.position.set(0,7.2,ADMIN_BASE_Z-13); adminBaseLabel.scale.set(18,3.4,1); scene.add(adminBaseLabel);
     const obstacles = [];
     const buildings = []; // stores building bounds & center for random bot spawns
@@ -985,8 +985,9 @@
         const currentTime = performance.now();
         const deltaTime = currentTime - lastTime;
         lastTime = currentTime;
-        const instantFps = 1000 / deltaTime;
+        const instantFps = deltaTime > 0.5 ? Math.min(1000 / deltaTime, 1000) : fpsSmoothed;
         fpsSmoothed = fpsSmoothed * 0.9 + instantFps * 0.1;
+        if (!isFinite(fpsSmoothed) || fpsSmoothed <= 0) fpsSmoothed = 60;
         // Résolution adaptative : si le jeu passe sous ~50 FPS, on baisse un peu la résolution de rendu
         // (le HUD reste net) ; si ça va bien, on remonte doucement. Évite les à-coups de caméra.
         if (currentTime - (window.__wzScaleT || 0) > 600 && currentTime > 4000) {
